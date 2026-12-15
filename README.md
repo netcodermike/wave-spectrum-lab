@@ -11,8 +11,8 @@ First-release learning implementation, with explicit scope below. This is one in
 ## Features
 
 - Mono/stereo PCM import
-- 4096-sample analysis window
-- Logarithmic spectrum display
+- Hann-windowed FFT over up to 4096 PCM frames
+- Hz axis, dBFS scale, and a dominant-frequency marker
 - PNG chart export
 
 ## Requirements
@@ -34,11 +34,11 @@ Commands run from the repository root. Lines marked for a particular operating s
 
 ## Example workflow
 
-Enter a short 16-bit PCM WAV path, render, and export PNG. Compare a low sine tone with a higher one.
+Browse to a 16-bit PCM WAV or type its path and select Analyze. Compare two synthetic tones by their marked peaks, then export the chart as a PNG.
 
 ## Architecture, configuration, and data
 
-main.cpp parses RIFF fmt/data chunks with bounds checks, averages stereo channels, applies a Hann window, and evaluates 256 frequency bins using a direct complex DFT at k/512 normalized frequency. The image is drawn with QPainter. Qt file-path input and PNG export wrap this model. Self-tests recover a synthetic sine peak and reject invalid RIFF data.
+`main.cpp` validates the RIFF container and the PCM format, averages stereo channels, and applies a Hann window to up to 4096 frames. A radix-2 FFT uses the next power of two for the sample count and plots its one-sided spectrum through Nyquist in Hz. dBFS values are relative to full-scale amplitude. Test fixtures exercise padding, calibrated sine frequency and amplitude, silence, and truncated input.
 
 ## Verification
 
@@ -54,7 +54,7 @@ See [validation record](docs/VALIDATION.md) for observed checks and their limits
 
 ## Limitations and next steps
 
-Not a DAW or calibrated scientific analyzer. No streaming/audio playback, frequency-axis labels, automatic sample-rate scaling, FFT acceleration, phase display, or float/compressed WAV support. Only the first 4096 frames and 32 MiB files are considered. Rendering is synchronous.
+The lab analyzes recorded WAV files without audio playback or streaming. It supports classic 16-bit PCM mono and stereo. Float, compressed, and extensible WAV formats and phase analysis are outside its scope. Only the first 4096 frames and 32 MiB files are considered. Rendering is synchronous.
 
 ## Troubleshooting
 
